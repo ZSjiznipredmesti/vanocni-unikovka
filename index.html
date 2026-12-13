@@ -544,7 +544,7 @@ const names=['Santův seznam','Hardware','Programy','Hodnota bytu','Cesta k soub
 const steps=['Zapni počítač.','Počkej, až se spustí operační systém.','Přihlas se ke svému účtu.','Otevři Průzkumníka souborů.','Otevři složku, ve které je seznam uložený.','Najdi soubor <b>seznam_dárků.docx</b>.','Klikni na soubor pravým tlačítkem.','Vyber <b>Otevřít v programu</b>.','Zvol <b>Word</b>.','Počkej, až se seznam dárků otevře.']
 const hardware=['Klávesnice','Myš','Mikrofon','Skener','Monitor','Tiskárna','Reproduktory','SSD','HDD','Černý USB flash disk','SD karta','Stříbrný USB flash disk'],software=['Windows','Android','iPadOS','BIOS','Antivirový program','Word','Excel','PowerPoint','Teams','Chrome','Paint','Minecraft','Kalkulačka','Fotoaparát','Linux']
 const files=['Users','Santa','Dokumenty','Vánoce','Seznamy','seznam_dárků.docx','Fotky','Koledy','Dopisy','adresy.pdf']
-const codes=[3,12,9,3,11],dec=[9,13,18,21,24],bin=n=>n.toString(2).padStart(8,'0'),range=n=>Array.from({length:n},(_,i)=>i)
+const password='CLOUD',codes=Array.from(password,c=>c.charCodeAt(0)-64),dec=[9,13,18,21,24],bin=n=>n.toString(2).padStart(8,'0'),range=n=>Array.from({length:n},(_,i)=>i)
 function shuffle(n){let a=range(n);for(let i=n-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const key='santa-informatika-8-v1'
 function fresh(){return {level:0,order:shuffle(10),groups:[[],Array(12).fill(-1),Array(software.length).fill(-1)],mix:[[],shuffle(12),shuffle(software.length),[],shuffle(files.length)],answers:Array(dec.length).fill(''),path:[],phase:0}}
@@ -763,20 +763,20 @@ function verify(){
 let ok=false
 if(t===0)ok=s.order.every((x,i)=>x===i)
 if(t===1||t===2){if(s.groups[t].includes(-1))return errorMsg('Rozděl nejprve všechny kartičky.');ok=s.groups[t].every((x,i)=>x===(t===1?(i<4?0:i<7?1:2):(i<5||i===14)?0:1))}
-if(t===3&&s.answers.some(v=>!v))return errorMsg('Nejdřív spoj všech pět dvojice.')
+if(t===3&&s.answers.some(v=>!v))return errorMsg('Nejdřív spoj všech pět dvojic.')
 if(t===3)ok=dec.every((x,i)=>x==s.answers[i])
 if(t===4)ok=s.path.join()==='0,1,2,3,4,5'
-if(t===5)ok=document.querySelector('#word').value.trim().toUpperCase()==='CLICK'
-if(!ok)return errorMsg(['Pořadí nesedí. Zkontroluj, co musíš udělat před každým krokem.','Některá zařízení jsou ve špatné skupině. Zvaž, kam data putují.','Zkontroluj, které programy zajišťují chod a ochranu zařízení.','Zkontroluj všech pět součty podle tabulky.','Cesta nesedí. Projdi strom od disku až k souboru a zkontroluj příponu.','Zkus to znovu. Přečti písmena zleva doprava.'][t])
-if(t===5){s.level=6;save();show(`${icon(9)}<h2>Mise splněna!</h2><p>Heslo <b>CLICK</b> odemklo Santův seznam. Všechny dárky teď mohou vyrazit na cestu!</p><button class="go" onclick="modal.close();openLevel(-1)">Zpět na přehled</button>`);return}
+if(t===5)ok=document.querySelector('#word').value.trim().toUpperCase()===password
+if(!ok)return errorMsg(['Pořadí nesedí. Zkontroluj, co musíš udělat před každým krokem.','Některá zařízení jsou ve špatné skupině. Zvaž, kam data putují.','Zkontroluj, které programy zajišťují chod a ochranu zařízení.','Zkontroluj všech pět součtů podle tabulky.','Cesta nesedí. Projdi strom od disku až k souboru a zkontroluj příponu.','Zkus to znovu. Přečti písmena zleva doprava.'][t])
+if(t===5){s.level=6;save();show(`${icon(9)}<h2>Mise splněna!</h2><p>Výborně! Heslem <b>${password}</b> se ti podařilo odemknout Santův seznam dárků uložený v cloudu. Vánoce jsou zachráněny!</p><button class="go" onclick="modal.close();openLevel(-1)">Zpět na přehled</button>`);return}
 if(t===s.level){s.phase=1;save()}challenge()}
 function show(content){modal.innerHTML=content;if(!modal.open)modal.showModal();modal.querySelector('input')?.focus()}
 function challenge(){if(t<s.level){show(`<h2>Správné řešení!</h2><p>Získaný kód je <b>${codes[t]}</b>.</p><button class="go" onclick="modal.close();openLevel(-1)">Zpět na přehled</button>`);return}
 let question=t===3
-let hints=['Ve kterém kroku se přihlásíš ke svému účtu? Zadej číslo kroku.','Kolik zařízení je celkem ve všech skupinách?','Spočítej všechny aplikační programy.','Kolik jedniček obsahuje binární zápis čísla 13?<br><b>00001101</b><br>Počet jedniček zadej jako kód.','Kolik písmen má název souboru <b>seznam_dárků.docx</b> před tečkou?<br>Podtržítko ani příponu nepočítej.']
-show(`${icon(7)}<h2>${question?'Správně přiřazeno!':'Správné řešení!'}</h2><form><p>${hints[t]}</p><input aria-label="${question?'Počet jedniček':t===4?'Počet písmen':'Kód'}" placeholder="${question||t===4?'Počet':'Kód'}" inputmode="numeric" autocomplete="off" maxlength="3"><output role="status"></output><button class="go">Odemknout další úkol</button></form><button class="plain" onclick="modal.close()">Zpět k úkolu</button>`)
+let hints=['Ve kterém kroku se přihlásíš ke svému účtu? Zadej číslo kroku.','Kolik zařízení je celkem ve všech skupinách?','Kolik programů je celkem v obou skupinách?','Jakou hodnotu má binární číslo <b>00010101</b> v desítkové soustavě?','Kolik písmen má přípona souboru <b>seznam_dárků.docx</b>?']
+show(`${icon(7)}<h2>${question?'Správně přiřazeno!':'Správné řešení!'}</h2><form><p>${hints[t]}</p><input aria-label="${question?'Hodnota v desítkové soustavě':t===4?'Počet písmen přípony':'Kód'}" placeholder="${question?'Hodnota':t===4?'Počet':'Kód'}" inputmode="numeric" autocomplete="off" maxlength="3"><output role="status"></output><button class="go">Odemknout další úkol</button></form><button class="plain" onclick="modal.close()">Zpět k úkolu</button>`)
 modal.querySelector('form').onsubmit=e=>{e.preventDefault();let field=modal.querySelector('input')
-if(field.value.trim()!==String(codes[t])){modal.querySelector('output').textContent=question?'Přepočítej jedničky v zápisu.':'Kód nesedí. Zkus to znovu.';field.select();return}
+if(field.value.trim()!==String(codes[t])){modal.querySelector('output').textContent=question?'Sečti hodnoty sloupců, ve kterých je jednička.':t===4?'Spočítej jen písmena za tečkou.':t===2?'Sečti systémové i aplikační programy.':'Kód nesedí. Zkus to znovu.';field.select();return}
 
 if(s.level===t){s.level++;s.phase=0}modal.close();openLevel(-1)}}
 function resetGame(){show('<h2>Začít znovu?</h2><p>Smaže se dosavadní postup ve hře.</p><button onclick="modal.close()">Zrušit</button> <button class="go" onclick="s=fresh();modal.close();openLevel(-2)">Nová hra</button>')}
