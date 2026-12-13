@@ -204,7 +204,8 @@ dialog{background:#fff7e6;border:3px solid #d4a554;border-radius:20px;width:min(
  .map .progress{font-size:1.6vw}
 }
 @media(orientation:landscape) and (min-aspect-ratio:3/2) and (pointer:coarse),(orientation:landscape) and (min-aspect-ratio:3/2) and (max-width:1024px){
- .map{top:calc(var(--base)*.207 + 1.5dvh);width:73%}
+ .map{top:auto;bottom:calc(var(--base)*.30 + 2dvh);width:73%}
+ .map .progress{position:absolute;top:100%;left:0}
  .map h2{font-size:4.5dvh}
  .map p{font-size:2.86dvh;margin:.45dvh 0 1.1dvh}
  .map .grid{row-gap:1.2dvh}
@@ -471,7 +472,55 @@ main .panel:has(.tree){margin-top:-.82cqw}
 .panel.tight .connect button{padding:.06em 0;font-size:1em}
 .panel.tight:has(.connect) .explain{font-size:.84em}
 .panel.tight:has(.connect) article{padding-bottom:0}.panel.tight:has(.connect) .how{margin:0;line-height:1.08}
-}</style>
+}
+.panel:is([data-task="2"],[data-task="3"]) .zone{min-height:10.9em;background:#fffbef91;box-shadow:inset 0 0 0 1px #b37b3645}
+@media (max-height:500px) and (orientation:landscape){
+ .panel:is([data-task="2"],[data-task="3"]).tight .zone{min-height:6em}
+}
+
+@media (orientation:portrait) and (min-width:601px) and (min-aspect-ratio:4/5){
+ .panel[data-task="2"] .pool .photo{height:3.55em}
+}
+@media (orientation:portrait) and (max-width:600px){
+ .panel[data-task="2"].tight .zone{min-height:8.5em}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .panel[data-task="2"].tight .pool .photo{height:2.9em}
+}
+
+@media (orientation:portrait){
+ .panel[data-task="6"] .alphabet>div:nth-child(22){grid-column:2}
+}
+@media (orientation:portrait) and (min-width:601px){
+ main .panel[data-task="6"]{left:14%;width:72%;--start:2%;--safe:88.58%}
+ .panel[data-task="6"] header h2{left:0}
+ .panel[data-task="6"] .wrap label{display:grid;text-align:center;gap:.32em;font-weight:600}
+ .panel[data-task="6"] #word{width:11em}
+ .panel[data-task="6"] article>.wrap.avoid{width:100%}
+}
+
+/* Navigation stays on the lower edge of the wall. */
+main .panel[data-task] footer{
+ margin: auto 0 0 var(--start,1%);width:calc(var(--safe) - var(--start,1%));
+ grid-template-columns: minmax(0,8em) minmax(0,1fr) minmax(0,8em);
+ align-items:end;
+}
+main .panel footer button:is(.back,.go){width:100%;height:2.55em;padding:0 .2em;align-self:end}
+.panel footer .back{grid-column:1}
+.panel footer .go{grid-column:3}
+.panel footer output{align-self:center}
+.panel article{margin-bottom:.32em}
+@media (orientation:portrait){
+ main .panel[data-task] footer{margin-left:calc(16.5cqw - 15cqw);width:61.5cqw}
+ main .panel[data-task="6"] footer{margin-left:2.5cqw}
+}
+@media (max-width:600px) and (orientation:portrait){
+ main .panel[data-task] footer{margin-left:2.5cqw;grid-template-columns:1fr .1em 1fr}
+}
+@media (orientation:landscape) and (max-height:700px){
+ main .panel footer button:is(.back,.go){height:2.05em}
+}
+</style>
 <main></main><dialog></dialog>
 <script>
 const images=["klavesnice.png","mys.png","mikrofon.png","skener.png","monitor.png","tiskarna.png","reproduktory.png","ssd.png","hdd.png","usb-cerny.png","sd-karta.png","usb-stribrny.png"],main=document.querySelector('main'),modal=document.querySelector('dialog')
@@ -641,10 +690,24 @@ function fitWall(){
  function fit(){
   blocks.forEach(el=>el.classList.remove('avoid'))
   page.scrollTop=0
+  const head=panel.querySelector('header')
+  head.style.marginTop=''
+  function center(){
+    const free=footer.getBoundingClientRect().top-page.getBoundingClientRect().bottom-parseFloat(getComputedStyle(page).marginBottom)
+    let shift=free/2
+    const zones=page.querySelector('.zones')
+    if(zones && matchMedia('(orientation:portrait) and (min-width:601px)').matches && !zones.classList.contains('avoid')){
+      shift=Math.min(shift,edge-zones.getBoundingClientRect().bottom-rect.height*.012)
+    }
+    head.style.marginTop=Math.max(0,shift)+'px'
+  }
+  center()
   for(const el of blocks){
     if(panel.classList.contains("tight") && el.classList.contains("row") && getComputedStyle(page).display==="grid")continue; if(el.getBoundingClientRect().bottom>=edge)el.classList.add('avoid')
   }
   if(page.querySelector('.row.avoid'))page.querySelectorAll('.row').forEach(row=>row.classList.add('avoid'))
+  head.style.marginTop=''
+  center()
  }
  fit()
  if(page.scrollHeight>page.clientHeight+1){panel.classList.add('tight');fit()}
@@ -654,7 +717,7 @@ function fitWall(){
 new ResizeObserver(fitWall).observe(main)
 
 
-function render(){let old=main.querySelector("article"),pos=old?.scrollTop||0;save();main.innerHTML=`<h1>Vánoční únikovka</h1>`+(t===-2?intro():t<0?home():`<section class="panel"><header><h2>${titles[t]}</h2><span class="tag">Úkol ${t+1} / 6</span></header><article>${task()}</article><footer><button class="back" onclick="openLevel(-1)">${icon(8)} Přehled</button><output role="status"></output><button class="go" onclick="verify()">Ověřit ${icon(8)}</button></footer></section>`);if(t===-2)fitStory();if(t>=0){if(t===3)paintPairs();fitWall();main.querySelector("article").scrollTop=pos}}
+function render(){let old=main.querySelector("article"),pos=old?.scrollTop||0;save();main.innerHTML=`<h1>Vánoční únikovka</h1>`+(t===-2?intro():t<0?home():`<section class="panel" data-task="${t+1}"><header><h2>${titles[t]}</h2><span class="tag">Úkol ${t+1} / 6</span></header><article>${task()}</article><footer><button class="back" onclick="openLevel(-1)">${icon(8)} Přehled</button><output role="status"></output><button class="go" onclick="verify()">Ověřit ${icon(8)}</button></footer></section>`);if(t===-2)fitStory();if(t>=0){if(t===3)paintPairs();fitWall();main.querySelector("article").scrollTop=pos}}
 function errorMsg(msg){main.querySelector('output').textContent=msg;fitWall()}
 function changed(){if(t===s.level)s.phase=0}function move(id,pos){changed();s.order.splice(s.order.indexOf(id),1);s.order.splice(pos,0,id);pick=null;render()}
 function choose(i){
