@@ -341,10 +341,6 @@ main .panel{border:0;box-shadow:none;background:none;border-radius:0;padding:0;t
 }
 @media(orientation:landscape) and (max-width:1024px) and (min-aspect-ratio:3/2){
  .panel .row{margin:.12em 0}
- .panel.tight article:has(.row){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(5,auto);grid-auto-flow:column;width:var(--safe)}
- .panel.tight article:has(.row)>p{grid-column:1/3}
- .panel.tight article .row{width:100%;font-size:.94em;line-height:1.13}
- .panel.tight article .row .tile{height:100%;min-height:2em;padding:.1em .3em}
  .panel.tight .nums{margin:.15em 0}
  .panel.tight .alphabet{margin:.2em 0}
  .panel.tight .alphabet div{padding:.1em}
@@ -520,6 +516,16 @@ main .panel footer button:is(.back,.go){width:100%;height:2.55em;padding:0 .2em;
 @media (orientation:landscape) and (max-height:700px){
  main .panel footer button:is(.back,.go){height:2.05em}
 }
+
+@media (orientation:landscape){
+ .panel[data-task="1"].tight .row {margin:.12em 0;line-height:1.12}
+ .panel[data-task="1"].tight .row .tile{padding:.12em .45em;line-height:1.12}
+}
+
+.panel[data-task="1"].compact-list article{font-size:max(12px,min(.94em,2.77dvh))}
+.panel[data-task="1"].compact-list article>p{margin:.12em 0;line-height:1.1}
+.panel[data-task="1"].compact-list .row{margin:1px 0}
+.panel[data-task="1"].compact-list .row .tile{padding:.06em .45em}
 </style>
 <main></main><dialog></dialog>
 <script>
@@ -686,7 +692,7 @@ function fitWall(){
  const rect=main.getBoundingClientRect(),edge=rect.top+rect.height*Number(getComputedStyle(panel).getPropertyValue('--edge'))
  const blocks=Array.from(page.children)
  const y=page.scrollTop
- panel.classList.remove('tight','scrolling')
+ panel.classList.remove('tight','scrolling','compact-list')
  function fit(){
   blocks.forEach(el=>el.classList.remove('avoid'))
   page.scrollTop=0
@@ -703,7 +709,7 @@ function fitWall(){
   }
   center()
   for(const el of blocks){
-    if(panel.classList.contains("tight") && el.classList.contains("row") && getComputedStyle(page).display==="grid")continue; if(el.getBoundingClientRect().bottom>=edge)el.classList.add('avoid')
+    if(el.getBoundingClientRect().bottom>=edge)el.classList.add('avoid')
   }
   if(page.querySelector('.row.avoid'))page.querySelectorAll('.row').forEach(row=>row.classList.add('avoid'))
   head.style.marginTop=''
@@ -711,6 +717,10 @@ function fitWall(){
  }
  fit()
  if(page.scrollHeight>page.clientHeight+1){panel.classList.add('tight');fit()}
+ if(panel.dataset.task==="1" && matchMedia('(orientation:landscape)').matches && page.scrollHeight>page.clientHeight+1){
+   panel.classList.add('compact-list')
+   fit()
+ }
  panel.classList.toggle('scrolling',page.scrollHeight>page.clientHeight+1)
  page.scrollTop=y
 }
