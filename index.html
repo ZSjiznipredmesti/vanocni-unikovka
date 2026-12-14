@@ -768,7 +768,7 @@ if(t===3)ok=dec.every((x,i)=>x==s.answers[i])
 if(t===4)ok=s.path.join()==='0,1,2,3,4,5'
 if(t===5)ok=document.querySelector('#word').value.trim().toUpperCase()===password
 if(!ok)return errorMsg(['Pořadí nesedí. Zkontroluj, co musíš udělat před každým krokem.','Některá zařízení jsou ve špatné skupině. Zvaž, kam data putují.','Zkontroluj, které programy zajišťují chod a ochranu zařízení.','Zkontroluj všech pět součtů podle tabulky.','Cesta nesedí. Projdi strom od disku až k souboru a zkontroluj příponu.','Zkus to znovu. Přečti písmena zleva doprava.'][t])
-if(t===5){s.level=6;save();show(`${icon(9)}<h2>Mise splněna!</h2><p>Výborně! Heslem <b>${password}</b> se ti podařilo odemknout Santův seznam dárků uložený v cloudu. Vánoce jsou zachráněny!</p><button class="go" onclick="modal.close();openLevel(-1)">Zpět na přehled</button>`);return}
+if(t===5){s.level=6;save();show(`${icon(9)}<h2>Mise splněna!</h2><p><strong>Zachránil jsi Vánoce!</strong></p><p>Heslem <b>${password}</b> jsi odemkl můj seznam dárků. Díky tobě zase vím, co komu nadělit!</p><p>A víš, co jsme se skřítky udělali? Pro jistotu jsme celý seznam zazálohovali do online úložiště. Teď už nás ani porucha počítače nezaskočí!</p><p><strong>Děkuju ti za pomoc a přeju ti krásné Vánoce!</strong><br>Santa</p><button class="go" onclick="modal.close();openLevel(-1)">Zpět na přehled</button>`);return}
 if(t===s.level){s.phase=1;save()}challenge()}
 function show(content){modal.innerHTML=content;if(!modal.open)modal.showModal();modal.querySelector('input')?.focus()}
 function challenge(){if(t<s.level){show(`<h2>Správné řešení!</h2><p>Získaný kód je <b>${codes[t]}</b>.</p><button class="go" onclick="modal.close();openLevel(-1)">Zpět na přehled</button>`);return}
